@@ -380,7 +380,7 @@ function App() {
                   color: '#dd0031'
                 },
                 { 
-                  title: 'Windows XP Professional Portfolio', 
+                  title: 'Mehmood Shah Portfolio', 
                   type: 'Creative UI Engineering // Personal Branding',
                   desc: 'A high-fidelity, interactive React application that reimagines the classic Windows XP "Luna Blue" environment as a modern professional showcase.',
                   features: [
@@ -391,7 +391,7 @@ function App() {
                     'Responsive design maintaining the nostalgic desktop metaphor.'
                   ],
                   tags: ['React', 'Vanilla CSS', 'Web3Forms', 'UX Design'],
-                  demoUrl: '#',
+                  demoUrl: 'https://mehmood-shah-portfolio-lft7.vercel.app/',
                   repoUrl: 'https://github.com/Mehmood08/MyPortfolio',
                   color: '#245edc'
                 }

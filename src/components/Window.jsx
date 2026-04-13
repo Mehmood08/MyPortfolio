@@ -50,9 +50,28 @@ const Window = ({
 
   if (window.minimized) return null;
 
-  const style = window.maximized 
-    ? { top: 0, left: 0, right: 0, bottom: 40, width: '100%', height: 'calc(100% - 40px)', zIndex: window.zIndex, borderRadius: 0 }
-    : { top: window.y, left: window.x, width: window.width, height: window.height, zIndex: window.zIndex };
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+  const isActuallyMaximized = window.maximized || isMobile;
+
+  const style = isActuallyMaximized 
+    ? { 
+        top: 0, 
+        left: 0, 
+        right: 0, 
+        bottom: 'var(--taskbar-height)', 
+        width: '100%', 
+        height: 'calc(100% - var(--taskbar-height))', 
+        zIndex: window.zIndex, 
+        borderRadius: 0,
+        border: 'none'
+      }
+    : { 
+        top: window.y, 
+        left: window.x, 
+        width: window.width, 
+        height: window.height, 
+        zIndex: window.zIndex 
+      };
 
   return (
     <div 

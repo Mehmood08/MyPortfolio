@@ -20,12 +20,22 @@ function App() {
   
   const [isStartOpen, setIsStartOpen] = useState(false);
   const [isBooting, setIsBooting] = useState(true);
+  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1200);
 
   useEffect(() => {
     // Simulate boot
     const timer = setTimeout(() => setIsBooting(false), 2000);
-    return () => clearTimeout(timer);
+    
+    const handleResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener('resize', handleResize);
+    
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('resize', handleResize);
+    };
   }, []);
+
+  const isMobile = windowWidth < 768;
 
   const toggleTheme = () => {
     setTheme(prev => prev === 'blue' ? 'dark' : 'blue');
@@ -148,18 +158,19 @@ function App() {
             {/* Professional Header Banner */}
             <div style={{ 
               background: 'linear-gradient(90deg, #f8f9fa, #e9ecef)', 
-              padding: '30px 40px', 
+              padding: isMobile ? '20px' : '30px 40px', 
               borderBottom: '1px solid #dee2e6',
               display: 'flex',
-              gap: '30px',
-              alignItems: 'center'
+              flexDirection: isMobile ? 'column' : 'row',
+              gap: isMobile ? '20px' : '30px',
+              alignItems: isMobile ? 'flex-start' : 'center'
             }}>
               <div style={{ position: 'relative' }}>
                 <img 
                   src="/profile.jpg" 
                   alt="Mehmood Shah" 
                   style={{ 
-                    width: '100px', height: '100px', borderRadius: '15px', objectFit: 'cover',
+                    width: isMobile ? '80px' : '100px', height: isMobile ? '80px' : '100px', borderRadius: '15px', objectFit: 'cover',
                     border: '4px solid white', boxShadow: '0 6px 15px rgba(0,0,0,0.1)'
                   }} 
                   onError={(e) => { e.target.onerror = null; e.target.src = "https://ui-avatars.com/api/?name=Mehmood+Shah&background=245edc&color=fff&size=200"; }}
@@ -181,8 +192,8 @@ function App() {
             </div>
 
             {/* Main Sequential Content Area */}
-            <div style={{ padding: '30px 40px' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '45px', maxWidth: '800px', margin: '0 auto' }}>
+            <div style={{ padding: isMobile ? '20px' : '30px 40px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? '30px' : '45px', maxWidth: '800px', margin: '0 auto' }}>
                 
                 {/* Step 01: Identity */}
                 <section id="step-01">
@@ -190,7 +201,7 @@ function App() {
                     <div style={{ height: '2px', width: '20px', background: 'var(--xp-blue-primary)' }}></div>
                     <h3 style={{ fontSize: '15px', textTransform: 'uppercase', margin: 0, letterSpacing: '1px', fontWeight: '800' }}>01 / Professional Profile</h3>
                   </div>
-                  <div style={{ display: 'flex', gap: '20px', alignItems: 'flex-start', marginBottom: '20px' }}>
+                  <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: '20px', alignItems: isMobile ? 'center' : 'flex-start', marginBottom: '20px', textAlign: isMobile ? 'center' : 'left' }}>
                     <img 
                       src="/profile.jpg" 
                       alt="Mehmood Shah" 
@@ -200,7 +211,7 @@ function App() {
                       }} 
                       onError={(e) => { e.target.onerror = null; e.target.src = "https://ui-avatars.com/api/?name=Mehmood+Shah&background=245edc&color=fff&size=200"; }}
                     />
-                    <div>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: isMobile ? 'center' : 'flex-start' }}>
                       <h2 style={{ fontSize: '22px', margin: '0 0 5px 0' }}>Mehmood Shah</h2>
                       <p style={{ color: '#666', margin: 0, fontSize: '13px' }}>Full Stack Developer | AI Enthusiast</p>
                       <div style={{ marginTop: '8px' }}>
@@ -219,7 +230,7 @@ function App() {
                     <span style={{ fontWeight: '800', fontSize: '12px' }}>STEP 02 //</span>
                     <h3 style={{ fontSize: '14px', textTransform: 'uppercase', margin: 0 }}>Technical Arsenal</h3>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '10px' }}>
                     {[
                       { skill: 'Frontend', tools: 'Angular, React, Next.js' },
                       { skill: 'Backend', tools: 'Node.js, Express, SQL' },
@@ -335,7 +346,7 @@ function App() {
         );
       case 'projects':
         return (
-          <div style={{ height: '100%', background: '#f8f9fa', overflowY: 'auto', padding: '30px' }}>
+          <div style={{ height: '100%', background: '#f8f9fa', overflowY: 'auto', padding: isMobile ? '15px' : '30px' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '25px', maxWidth: '900px', margin: '0 auto' }}>
               {[
                 { 
@@ -390,9 +401,9 @@ function App() {
                   boxShadow: '0 4px 6px rgba(0,0,0,0.02)', display: 'flex', flexDirection: 'column',
                   borderLeft: `6px solid ${p.color}`, overflow: 'hidden'
                 }}>
-                  <div style={{ padding: '25px', display: 'flex', gap: '30px', flexWrap: 'wrap' }}>
+                  <div style={{ padding: isMobile ? '15px' : '25px', display: 'flex', gap: '30px', flexWrap: 'wrap' }}>
                     {/* High-Level Info */}
-                    <div style={{ flex: '1', minWidth: '250px' }}>
+                    <div style={{ flex: '1', minWidth: isMobile ? '100%' : '250px' }}>
                       <span style={{ fontSize: '10px', fontWeight: '800', color: p.color, letterSpacing: '1.5px', textTransform: 'uppercase' }}>{p.type}</span>
                       <h3 style={{ fontSize: '20px', margin: '8px 0 12px 0', color: '#1a1a1a', fontWeight: '800' }}>{p.title}</h3>
                       <p style={{ fontSize: '13px', color: '#495057', lineHeight: '1.6', margin: '0 0 20px 0' }}>{p.desc}</p>
@@ -405,7 +416,7 @@ function App() {
                     </div>
 
                     {/* Features List */}
-                    <div style={{ flex: '1.2', minWidth: '300px', background: '#fcfcfc', padding: '20px', borderRadius: '12px', border: '1px solid #f1f3f5' }}>
+                    <div style={{ flex: '1.2', minWidth: isMobile ? '100%' : '300px', background: '#fcfcfc', padding: '20px', borderRadius: '12px', border: '1px solid #f1f3f5' }}>
                        <h4 style={{ fontSize: '11px', textTransform: 'uppercase', color: '#adb5bd', margin: '0 0 15px 0', letterSpacing: '1px' }}>Engineered Features</h4>
                        <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                           {p.features.map((feat, idx) => (
@@ -438,10 +449,10 @@ function App() {
         );
       case 'skills':
         return (
-          <div style={{ height: '100%', background: '#fff', display: 'flex', overflow: 'hidden' }}>
+          <div style={{ height: '100%', background: '#fff', display: 'flex', flexDirection: isMobile ? 'column' : 'row', overflow: 'hidden' }}>
             {/* Left Pane: Main Skill Matrix (70%) */}
-            <div style={{ flex: '7', overflowY: 'auto', padding: '30px', borderRight: '1px solid #f1f3f5' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '35px' }}>
+            <div style={{ flex: isMobile ? '1' : '7', overflowY: 'auto', padding: isMobile ? '20px' : '30px', borderRight: isMobile ? 'none' : '1px solid #f1f3f5', borderBottom: isMobile ? '1px solid #f1f3f5' : 'none' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? '25px' : '35px' }}>
                 
                 {/* Frontend Stack */}
                 <section>
@@ -527,7 +538,7 @@ function App() {
                     <div style={{ width: '4px', height: '16px', background: '#f1c40f', borderRadius: '2px' }}></div>
                     <h3 style={{ fontSize: '13px', textTransform: 'uppercase', color: '#1a1a1a', margin: 0, letterSpacing: '1px', fontWeight: '800' }}>Programming & Styling</h3>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '15px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(280px, 1fr))', gap: '15px' }}>
                     {[
                       { 
                         name: 'JavaScript / TypeScript', 
@@ -563,7 +574,7 @@ function App() {
             </div>
 
             {/* Right Pane: Proficiency Sidepanel (30%) */}
-            <div style={{ flex: '3', background: '#f8f9fa', padding: '30px', display: 'flex', flexDirection: 'column', gap: '30px' }}>
+            <div style={{ flex: isMobile ? 'none' : '3', background: '#f8f9fa', padding: isMobile ? '20px' : '30px', display: 'flex', flexDirection: 'column', gap: '30px' }}>
                <section>
                   <h4 style={{ fontSize: '10px', textTransform: 'uppercase', color: '#adb5bd', margin: '0 0 15px 0', letterSpacing: '1px', fontWeight: '800' }}>Core Specializations</h4>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -616,9 +627,9 @@ function App() {
           );
         }
         return (
-          <div style={{ height: '100%', background: '#fff', display: 'flex', overflow: 'hidden' }}>
+          <div style={{ height: '100%', background: '#fff', display: 'flex', flexDirection: isMobile ? 'column' : 'row', overflow: 'hidden' }}>
             {/* Left: Quick Info Sidebar */}
-            <div style={{ flex: '2', background: '#f0f4f9', padding: '40px', borderRight: '1px solid #dee2e6', display: 'flex', flexDirection: 'column', gap: '35px' }}>
+            <div style={{ flex: isMobile ? 'none' : '2', background: '#f0f4f9', padding: isMobile ? '25px' : '40px', borderRight: isMobile ? 'none' : '1px solid #dee2e6', borderBottom: isMobile ? '1px solid #dee2e6' : 'none', display: 'flex', flexDirection: 'column', gap: '35px' }}>
               <div>
                 <h4 style={{ fontSize: '10px', textTransform: 'uppercase', color: '#adb5bd', margin: '0 0 20px 0', letterSpacing: '1.5px', fontWeight: '800' }}>Direct Channels</h4>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -652,10 +663,10 @@ function App() {
             </div>
 
             {/* Right: Modern Message Form */}
-            <div style={{ flex: '3', padding: '40px', overflowY: 'auto' }}>
-               <h3 style={{ margin: '0 0 8px 0', color: '#1a1a1a', fontWeight: '800', fontSize: '24px' }}>Let's Connect!</h3>
+            <div style={{ flex: isMobile ? '1' : '3', padding: isMobile ? '25px' : '40px', overflowY: 'auto' }}>
+               <h3 style={{ margin: '0 0 8px 0', color: '#1a1a1a', fontWeight: '800', fontSize: isMobile ? '20px' : '24px' }}>Let's Connect!</h3>
                <p style={{ margin: '0 0 30px 0', color: '#495057', fontSize: '13px', lineHeight: '1.6' }}>
-                Want to reach out? Type your message here and <strong>I'll receive an email instantly</strong>. I'm always open to discussing new projects or creative ideas.
+                Want to reach out? Type your message here and <strong>I'll receive an email instantly</strong>. {isMobile ? "" : "I'm always open to discussing new projects or creative ideas."}
                </p>
 
                <form onSubmit={handleContactSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '25px' }}>

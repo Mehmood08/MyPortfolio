@@ -13,18 +13,39 @@
   --xp-sidebar-bg: linear-gradient(180deg, #316ac5 0%, #244fa0 100%);
   --xp-shadow: rgba(0, 0, 0, 0.4);
   
+  /* Responsive Tokens */
+  --desktop-icon-size: 80px;
+  --taskbar-height: 40px;
+  
   /* Modern Glassmorphism */
   --glass-bg: rgba(255, 255, 255, 0.1);
   --glass-border: rgba(255, 255, 255, 0.2);
   --glass-blur: blur(10px);
 }
 
+@media (max-width: 768px) {
+  :root {
+    --desktop-icon-size: 70px;
+    --taskbar-height: 35px;
+  }
+}
+
+.stack-mobile {
+  display: flex !important;
+}
+
+@media (max-width: 768px) {
+  .stack-mobile {
+    flex-direction: column !important;
+  }
+}
 
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {

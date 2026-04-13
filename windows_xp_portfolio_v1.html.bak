@@ -1,0 +1,614 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body { font-family: 'Tahoma', sans-serif; }
+
+  #boot-screen {
+    position: absolute; inset: 0; background: #000; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; z-index: 999;
+  }
+  #boot-logo { color: #fff; font-size: 28px; font-weight: bold; letter-spacing: 2px; margin-bottom: 8px; }
+  #boot-logo span { color: #f90; }
+  #boot-sub { color: #aaa; font-size: 11px; margin-bottom: 30px; }
+  #boot-bar-wrap { width: 180px; height: 14px; border: 1px solid #555; background: #111; border-radius: 2px; overflow: hidden; }
+  #boot-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #1060c0, #3a9aff); transition: width 0.3s; display: flex; }
+  .bar-block { width: 14px; height: 100%; background: #3a9aff; margin-right: 2px; border-radius: 1px; }
+  #boot-msg { color: #888; font-size: 10px; margin-top: 8px; }
+
+  #welcome-screen {
+    position: absolute; inset: 0; background: #1a3a6b; display: none; flex-direction: column;
+    align-items: center; justify-content: center; z-index: 998;
+  }
+  #welcome-user { color: #fff; font-size: 22px; margin-bottom: 6px; }
+  #welcome-sub { color: #aad4ff; font-size: 12px; }
+  #welcome-bar-wrap { width: 200px; height: 6px; background: #0a2a5a; border-radius: 3px; margin-top: 20px; overflow: hidden; }
+  #welcome-bar { height: 100%; width: 0%; background: #5aafff; border-radius: 3px; transition: width 0.05s linear; }
+
+  #desktop {
+    width: 100%; height: 600px; background: #3a6ea5 url('') no-repeat center/cover;
+    position: relative; display: none; overflow: hidden;
+  }
+  #xp-wallpaper {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 40% 60%, #4a9a3c 0%, #2d7a28 40%, #1a5c1a 70%),
+                linear-gradient(180deg, #87ceeb 0%, #87ceeb 45%, #4a9a3c 45%);
+    background-blend-mode: normal;
+  }
+  #sky { position: absolute; top: 0; left: 0; right: 0; height: 52%; background: linear-gradient(180deg, #4a9ed4 0%, #87ceeb 100%); }
+  #grass { position: absolute; bottom: 22px; left: 0; right: 0; height: 52%; background: radial-gradient(ellipse at 50% 100%, #3a8f2a 0%, #2a7020 60%, #1a5010 100%); border-radius: 50% 50% 0 0 / 20% 20% 0 0; }
+  #cloud1 { position: absolute; top: 10%; left: 15%; width: 80px; height: 30px; background: #fff; border-radius: 50px; opacity: 0.9; }
+  #cloud1::before { content:''; position:absolute; top:-10px; left:15px; width:40px; height:30px; background:#fff; border-radius:50%; }
+  #cloud1::after { content:''; position:absolute; top:-6px; left:35px; width:25px; height:22px; background:#fff; border-radius:50%; }
+  #cloud2 { position: absolute; top: 18%; right: 20%; width: 60px; height: 22px; background: #fff; border-radius: 50px; opacity: 0.85; }
+  #cloud2::before { content:''; position:absolute; top:-8px; left:10px; width:30px; height:25px; background:#fff; border-radius:50%; }
+
+  #taskbar {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 30px;
+    background: linear-gradient(180deg, #245edc 0%, #1a4ac8 40%, #1a4ac8 60%, #1e5ce0 100%);
+    display: flex; align-items: center; border-top: 1px solid #6090ff; z-index: 100;
+  }
+  #start-btn {
+    height: 28px; padding: 0 12px 0 8px; margin: 1px 2px;
+    background: linear-gradient(180deg, #5cb85c 0%, #3a9a3a 50%, #2d8a2d 100%);
+    border: 1px solid #1a5a1a; border-radius: 0 10px 10px 0;
+    color: #fff; font-size: 12px; font-weight: bold; font-family: Tahoma; cursor: pointer;
+    display: flex; align-items: center; gap: 4px;
+  }
+  #start-btn:hover { background: linear-gradient(180deg, #6cc86c 0%, #4aaa4a 50%, #3d9a3d 100%); }
+  #start-icon { width: 16px; height: 16px; }
+  #taskbar-clock { margin-left: auto; margin-right: 6px; color: #fff; font-size: 11px; background: rgba(0,0,80,0.3); padding: 2px 6px; border-radius: 2px; }
+  #taskbar-notif { display: flex; align-items: center; gap: 4px; margin-right: 4px; }
+  .notif-icon { width: 14px; height: 14px; background: #fff; border-radius: 2px; opacity: 0.7; }
+
+  .desktop-icon {
+    position: absolute; display: flex; flex-direction: column; align-items: center;
+    gap: 3px; cursor: pointer; padding: 4px; border-radius: 3px; width: 72px;
+  }
+  .desktop-icon:hover { background: rgba(255,255,255,0.2); }
+  .desktop-icon.selected { background: rgba(0,80,200,0.5); }
+  .icon-img { width: 40px; height: 40px; }
+  .icon-label {
+    color: #fff; font-size: 11px; text-align: center; text-shadow: 1px 1px 1px #000, -1px -1px 1px #000;
+    line-height: 1.2; max-width: 70px;
+  }
+
+  .xp-window {
+    position: absolute; border: 2px solid #0831d9; border-radius: 6px 6px 4px 4px;
+    background: #ece9d8; min-width: 280px; z-index: 200; display: none;
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+  }
+  .xp-window.active { z-index: 300; }
+  .window-titlebar {
+    background: linear-gradient(180deg, #0058ee 0%, #3593ff 8%, #288aff 40%, #127bff 88%, #1264d3 100%);
+    padding: 3px 4px; border-radius: 4px 4px 0 0; display: flex; align-items: center; cursor: move;
+    height: 26px;
+  }
+  .window-title-icon { width: 16px; height: 16px; margin-right: 4px; }
+  .window-title-text { color: #fff; font-size: 12px; font-weight: bold; flex: 1; text-shadow: 1px 1px 1px #0040aa; font-family: Tahoma; }
+  .window-btns { display: flex; gap: 2px; }
+  .wbtn {
+    width: 21px; height: 19px; border-radius: 3px; font-size: 11px; font-weight: bold;
+    cursor: pointer; border: none; font-family: Tahoma; display: flex; align-items: center; justify-content: center;
+  }
+  .wbtn-min { background: linear-gradient(180deg, #f0d020 0%, #c8a800 100%); color: #000; border: 1px solid #8a7000; }
+  .wbtn-max { background: linear-gradient(180deg, #50d050 0%, #20a020 100%); color: #000; border: 1px solid #107010; }
+  .wbtn-close { background: linear-gradient(180deg, #ff5050 0%, #cc0000 100%); color: #fff; border: 1px solid #8a0000; }
+  .wbtn:hover { opacity: 0.85; }
+  .window-menubar {
+    background: #ece9d8; border-bottom: 1px solid #aca899; padding: 2px 4px;
+    display: flex; gap: 8px;
+  }
+  .wmenu-item { font-size: 11px; color: #000; padding: 1px 4px; cursor: pointer; font-family: Tahoma; }
+  .wmenu-item:hover { background: #316ac5; color: #fff; }
+  .window-toolbar {
+    background: #ece9d8; border-bottom: 1px solid #aca899; padding: 2px 4px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .wtoolbar-btn {
+    background: linear-gradient(180deg, #fff 0%, #e0ddd4 100%); border: 1px solid #aca899;
+    font-size: 10px; padding: 2px 6px; cursor: pointer; border-radius: 2px; font-family: Tahoma;
+  }
+  .wtoolbar-btn:hover { background: linear-gradient(180deg, #ddeeff 0%, #bbccee 100%); }
+  .window-address {
+    background: #fff; border: 1px inset #aca899; flex: 1; font-size: 11px;
+    padding: 1px 4px; font-family: Tahoma;
+  }
+  .window-body { display: flex; }
+  .window-sidebar {
+    width: 120px; background: linear-gradient(180deg, #316ac5 0%, #244fa0 100%);
+    padding: 8px 6px; min-height: 200px; border-right: 1px solid #1a3a80;
+  }
+  .sidebar-section { color: #fff; font-size: 10px; font-weight: bold; margin-bottom: 6px; font-family: Tahoma; text-shadow: 1px 1px #0030a0; }
+  .sidebar-link { color: #aad4ff; font-size: 10px; cursor: pointer; padding: 1px 0; font-family: Tahoma; display: block; }
+  .sidebar-link:hover { color: #fff; text-decoration: underline; }
+  .window-content { flex: 1; padding: 10px; background: #fff; overflow-y: auto; }
+
+  .folder-grid { display: grid; grid-template-columns: repeat(auto-fill, 72px); gap: 8px; padding: 4px; }
+  .folder-icon {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    cursor: pointer; padding: 3px; border-radius: 2px; width: 72px;
+  }
+  .folder-icon:hover { background: #cce8ff; border: 1px dotted #0063b1; }
+  .folder-icon.selected { background: #316ac5; }
+  .folder-icon.selected .folder-label { color: #fff; }
+  .folder-img { width: 32px; height: 32px; }
+  .folder-label { font-size: 10px; text-align: center; font-family: Tahoma; color: #000; }
+
+  .status-bar {
+    background: #ece9d8; border-top: 1px solid #aca899; padding: 1px 6px;
+    font-size: 10px; color: #000; font-family: Tahoma; display: flex; gap: 10px;
+  }
+
+  #mycomp-window { top: 40px; left: 20px; width: 480px; }
+  #about-window { top: 60px; left: 60px; width: 420px; }
+  #projects-window { top: 50px; left: 80px; width: 440px; }
+  #skills-window { top: 55px; left: 70px; width: 420px; }
+  #contact-window { top: 65px; left: 90px; width: 400px; }
+
+  .skill-bar-wrap { background: #e0ddd4; border: 1px inset #aca899; height: 14px; border-radius: 1px; margin-top: 2px; }
+  .skill-bar { height: 100%; background: linear-gradient(90deg, #316ac5, #5a9aff); border-radius: 1px; }
+  .skill-row { margin-bottom: 8px; }
+  .skill-name { font-size: 11px; font-family: Tahoma; color: #000; }
+
+  .project-card {
+    border: 1px solid #aca899; background: #f8f8f0; padding: 8px; margin-bottom: 8px; border-radius: 2px;
+  }
+  .project-title { font-size: 12px; font-weight: bold; font-family: Tahoma; color: #003399; }
+  .project-desc { font-size: 10px; font-family: Tahoma; color: #333; margin-top: 3px; }
+  .project-tag { display: inline-block; background: #ddeeff; border: 1px solid #88aacc; font-size: 9px; padding: 1px 4px; border-radius: 1px; font-family: Tahoma; color: #003399; margin-top: 3px; margin-right: 2px; }
+
+  .xp-input {
+    width: 100%; border: 1px inset #aca899; background: #fff; font-family: Tahoma;
+    font-size: 11px; padding: 3px 5px; margin-top: 2px; outline: none;
+  }
+  .xp-textarea { width: 100%; height: 60px; resize: none; }
+  .xp-btn {
+    background: linear-gradient(180deg, #fff 0%, #e0ddd4 100%); border: 1px solid #707070;
+    font-family: Tahoma; font-size: 11px; padding: 3px 16px; cursor: pointer; border-radius: 2px; margin-top: 6px;
+  }
+  .xp-btn:hover { background: linear-gradient(180deg, #ddeeff 0%, #bbccee 100%); border-color: #316ac5; }
+  .xp-label { font-size: 11px; font-family: Tahoma; color: #000; margin-top: 6px; display: block; }
+
+  #recycle-bin { top: 120px; left: 10px; }
+  #mycomp-icon { top: 10px; left: 10px; }
+  #ie-icon { top: 70px; left: 10px; }
+
+  .taskbar-window-btn {
+    height: 22px; min-width: 80px; max-width: 130px; padding: 0 6px; margin: 3px 2px;
+    background: linear-gradient(180deg, #2a6aee 0%, #1a4acc 100%);
+    border: 1px solid #0040aa; border-radius: 2px; color: #fff; font-size: 10px;
+    font-family: Tahoma; cursor: pointer; display: none; align-items: center; gap: 4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .taskbar-window-btn.visible { display: flex; }
+  .taskbar-window-btn:hover { background: linear-gradient(180deg, #4a8aff 0%, #2a5aee 100%); }
+</style>
+
+<div id="boot-screen">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+    <div style="width:40px;height:40px;background:linear-gradient(135deg,#f90 0%,#ff6600 50%,#cc3300 100%);border-radius:50%;display:flex;align-items:center;justify-content:center;">
+      <div style="width:24px;height:24px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+        <div style="width:12px;height:12px;background:#f90;border-radius:50%;"></div>
+      </div>
+    </div>
+    <div id="boot-logo">Windows <span>XP</span></div>
+  </div>
+  <div id="boot-sub">Professional</div>
+  <div id="boot-bar-wrap"><div id="boot-bar"></div></div>
+  <div id="boot-msg">Loading...</div>
+</div>
+
+<div id="welcome-screen">
+  <div style="width:60px;height:60px;background:linear-gradient(135deg,#aad4ff,#316ac5);border-radius:50%;margin-bottom:12px;display:flex;align-items:center;justify-content:center;">
+    <div style="color:#fff;font-size:26px;font-family:Tahoma;">👤</div>
+  </div>
+  <div id="welcome-user">Welcome</div>
+  <div id="welcome-sub">Loading your personal settings...</div>
+  <div id="welcome-bar-wrap"><div id="welcome-bar"></div></div>
+</div>
+
+<div id="desktop">
+  <div id="sky"></div>
+  <div id="grass"></div>
+  <div id="cloud1"></div>
+  <div id="cloud2"></div>
+
+  <div class="desktop-icon" id="mycomp-icon" ondblclick="openWindow('mycomp-window')" onclick="selectIcon(this)">
+    <svg class="icon-img" viewBox="0 0 40 40">
+      <rect x="4" y="6" width="32" height="22" rx="2" fill="#c8c0b0" stroke="#888" stroke-width="1"/>
+      <rect x="6" y="8" width="28" height="18" fill="#1a6aee"/>
+      <rect x="6" y="8" width="28" height="18" fill="url(#screen-grad)"/>
+      <defs><linearGradient id="screen-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4a9aff"/><stop offset="100%" stop-color="#1a4acc"/></linearGradient></defs>
+      <rect x="16" y="28" width="8" height="4" fill="#b0a898"/>
+      <rect x="10" y="32" width="20" height="2" rx="1" fill="#888"/>
+    </svg>
+    <div class="icon-label">My Computer</div>
+  </div>
+
+  <div class="desktop-icon" id="recycle-bin" ondblclick="alert('Recycle Bin is empty.')" onclick="selectIcon(this)">
+    <svg class="icon-img" viewBox="0 0 40 40">
+      <rect x="10" y="14" width="20" height="22" rx="2" fill="#c8d8f0" stroke="#6080c0" stroke-width="1"/>
+      <line x1="15" y1="20" x2="15" y2="32" stroke="#6080c0" stroke-width="1.5"/>
+      <line x1="20" y1="20" x2="20" y2="32" stroke="#6080c0" stroke-width="1.5"/>
+      <line x1="25" y1="20" x2="25" y2="32" stroke="#6080c0" stroke-width="1.5"/>
+      <rect x="8" y="12" width="24" height="3" rx="1" fill="#a0b8e0" stroke="#6080c0" stroke-width="0.5"/>
+      <rect x="16" y="9" width="8" height="4" rx="1" fill="#a0b8e0" stroke="#6080c0" stroke-width="0.5"/>
+    </svg>
+    <div class="icon-label">Recycle Bin</div>
+  </div>
+
+  <div class="desktop-icon" id="ie-icon" ondblclick="alert('Internet Explorer: Cannot display the webpage.')" onclick="selectIcon(this)">
+    <svg class="icon-img" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="14" fill="#1a6aee"/>
+      <ellipse cx="20" cy="20" rx="6" ry="14" fill="none" stroke="#fff" stroke-width="1.5"/>
+      <line x1="6" y1="15" x2="34" y2="15" stroke="#fff" stroke-width="1.5"/>
+      <line x1="6" y1="25" x2="34" y2="25" stroke="#fff" stroke-width="1.5"/>
+      <ellipse cx="20" cy="20" rx="14" ry="14" fill="none" stroke="#fff" stroke-width="1.5"/>
+    </svg>
+    <div class="icon-label">Internet Explorer</div>
+  </div>
+
+  <div id="taskbar">
+    <button id="start-btn" onclick="toggleStart()">
+      <svg id="start-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#f90"/><circle cx="8" cy="8" r="4" fill="#fff"/><circle cx="8" cy="8" r="2" fill="#f90"/></svg>
+      start
+    </button>
+    <div id="taskbar-btns" style="display:flex;align-items:center;">
+      <button class="taskbar-window-btn" id="tb-mycomp" onclick="focusWindow('mycomp-window')">My Computer</button>
+      <button class="taskbar-window-btn" id="tb-about" onclick="focusWindow('about-window')">About Me</button>
+      <button class="taskbar-window-btn" id="tb-projects" onclick="focusWindow('projects-window')">Projects</button>
+      <button class="taskbar-window-btn" id="tb-skills" onclick="focusWindow('skills-window')">Skills</button>
+      <button class="taskbar-window-btn" id="tb-contact" onclick="focusWindow('contact-window')">Contact</button>
+    </div>
+    <div id="taskbar-notif">
+      <div class="notif-icon" style="background:#ffc0cb;"></div>
+      <div class="notif-icon" style="background:#a0d0ff;"></div>
+    </div>
+    <div id="taskbar-clock">--:-- --</div>
+  </div>
+
+  <!-- My Computer Window -->
+  <div class="xp-window" id="mycomp-window">
+    <div class="window-titlebar" onmousedown="startDrag(event,'mycomp-window')">
+      <svg class="window-title-icon" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="10" rx="1" fill="#c8c0b0" stroke="#888" stroke-width="0.5"/><rect x="2" y="3" width="12" height="8" fill="#4a9aff"/><rect x="5" y="12" width="6" height="2" fill="#b0a898"/><rect x="3" y="14" width="10" height="1" rx="0.5" fill="#888"/></svg>
+      <span class="window-title-text">My Computer</span>
+      <div class="window-btns">
+        <button class="wbtn wbtn-min" onclick="minimizeWindow('mycomp-window')">_</button>
+        <button class="wbtn wbtn-max">□</button>
+        <button class="wbtn wbtn-close" onclick="closeWindow('mycomp-window')">✕</button>
+      </div>
+    </div>
+    <div class="window-menubar">
+      <span class="wmenu-item">File</span><span class="wmenu-item">Edit</span><span class="wmenu-item">View</span><span class="wmenu-item">Favorites</span><span class="wmenu-item">Tools</span><span class="wmenu-item">Help</span>
+    </div>
+    <div class="window-toolbar">
+      <button class="wtoolbar-btn">◀ Back</button>
+      <button class="wtoolbar-btn">▶ Forward</button>
+      <button class="wtoolbar-btn">⬆ Up</button>
+      <input class="window-address" value="My Computer" readonly/>
+      <button class="wtoolbar-btn">Go</button>
+    </div>
+    <div class="window-body">
+      <div class="window-sidebar">
+        <div class="sidebar-section">System Tasks</div>
+        <a class="sidebar-link">View system info</a>
+        <a class="sidebar-link">Add/Remove programs</a>
+        <br/>
+        <div class="sidebar-section">Other Places</div>
+        <a class="sidebar-link">My Documents</a>
+        <a class="sidebar-link">Shared Documents</a>
+        <a class="sidebar-link">Control Panel</a>
+      </div>
+      <div class="window-content">
+        <div style="font-size:10px;font-family:Tahoma;color:#666;margin-bottom:6px;font-weight:bold;border-bottom:1px solid #aca899;padding-bottom:2px;">Files Stored on This Computer</div>
+        <div class="folder-grid">
+          <div class="folder-icon" ondblclick="openWindow('about-window')" onclick="selectFolder(this)">
+            <svg class="folder-img" viewBox="0 0 32 32"><path d="M2 8 Q2 6 4 6 L13 6 L15 9 L28 9 Q30 9 30 11 L30 26 Q30 28 28 28 L4 28 Q2 28 2 26 Z" fill="#f0c040" stroke="#c89000" stroke-width="1"/><path d="M2 12 L30 12 L30 26 Q30 28 28 28 L4 28 Q2 28 2 26 Z" fill="#ffd84a" stroke="#c89000" stroke-width="0.5"/></svg>
+            <div class="folder-label">About Me</div>
+          </div>
+          <div class="folder-icon" ondblclick="openWindow('projects-window')" onclick="selectFolder(this)">
+            <svg class="folder-img" viewBox="0 0 32 32"><path d="M2 8 Q2 6 4 6 L13 6 L15 9 L28 9 Q30 9 30 11 L30 26 Q30 28 28 28 L4 28 Q2 28 2 26 Z" fill="#f0c040" stroke="#c89000" stroke-width="1"/><path d="M2 12 L30 12 L30 26 Q30 28 28 28 L4 28 Q2 28 2 26 Z" fill="#ffd84a" stroke="#c89000" stroke-width="0.5"/></svg>
+            <div class="folder-label">Projects</div>
+          </div>
+          <div class="folder-icon" ondblclick="openWindow('skills-window')" onclick="selectFolder(this)">
+            <svg class="folder-img" viewBox="0 0 32 32"><path d="M2 8 Q2 6 4 6 L13 6 L15 9 L28 9 Q30 9 30 11 L30 26 Q30 28 28 28 L4 28 Q2 28 2 26 Z" fill="#f0c040" stroke="#c89000" stroke-width="1"/><path d="M2 12 L30 12 L30 26 Q30 28 28 28 L4 28 Q2 28 2 26 Z" fill="#ffd84a" stroke="#c89000" stroke-width="0.5"/></svg>
+            <div class="folder-label">Skills</div>
+          </div>
+          <div class="folder-icon" ondblclick="openWindow('contact-window')" onclick="selectFolder(this)">
+            <svg class="folder-img" viewBox="0 0 32 32"><path d="M2 8 Q2 6 4 6 L13 6 L15 9 L28 9 Q30 9 30 11 L30 26 Q30 28 28 28 L4 28 Q2 28 2 26 Z" fill="#f0c040" stroke="#c89000" stroke-width="1"/><path d="M2 12 L30 12 L30 26 Q30 28 28 28 L4 28 Q2 28 2 26 Z" fill="#ffd84a" stroke="#c89000" stroke-width="0.5"/></svg>
+            <div class="folder-label">Contact</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="status-bar"><span>4 objects</span></div>
+  </div>
+
+  <!-- About Me Window -->
+  <div class="xp-window" id="about-window">
+    <div class="window-titlebar" onmousedown="startDrag(event,'about-window')">
+      <svg class="window-title-icon" viewBox="0 0 16 16"><path d="M1 4 Q1 2 3 2 L7 2 L8 4 L13 4 Q15 4 15 6 L15 14 Q15 15 14 15 L2 15 Q1 15 1 14Z" fill="#ffd84a" stroke="#c89000" stroke-width="0.5"/></svg>
+      <span class="window-title-text">About Me</span>
+      <div class="window-btns">
+        <button class="wbtn wbtn-min" onclick="minimizeWindow('about-window')">_</button>
+        <button class="wbtn wbtn-max">□</button>
+        <button class="wbtn wbtn-close" onclick="closeWindow('about-window')">✕</button>
+      </div>
+    </div>
+    <div class="window-menubar">
+      <span class="wmenu-item">File</span><span class="wmenu-item">Edit</span><span class="wmenu-item">View</span>
+    </div>
+    <div class="window-body">
+      <div class="window-sidebar">
+        <div class="sidebar-section">File Details</div>
+        <div style="font-size:9px;font-family:Tahoma;color:#aad4ff;">Type: Folder<br/>Location: My Computer<br/>Size: 1 Developer</div>
+      </div>
+      <div class="window-content">
+        <div style="display:flex;gap:10px;align-items:flex-start;">
+          <div style="width:56px;height:56px;background:linear-gradient(135deg,#aad4ff,#316ac5);border-radius:50%;border:2px solid #0040aa;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;font-family:Tahoma;">👤</div>
+          <div>
+            <div style="font-size:14px;font-weight:bold;font-family:Tahoma;color:#003399;">Your Name</div>
+            <div style="font-size:11px;font-family:Tahoma;color:#316ac5;">Web Developer</div>
+            <div style="font-size:10px;font-family:Tahoma;color:#555;margin-top:4px;">📍 Rawalpindi, Pakistan</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;font-size:11px;font-family:Tahoma;color:#333;line-height:1.6;border-top:1px solid #ddd;padding-top:8px;">
+          Aap ka bio yahan likha jayega. Main ek passionate web developer hoon jo modern aur beautiful websites banata hai. HTML, CSS, JavaScript aur React mere kaam ke hathiyar hain.
+        </div>
+        <div style="margin-top:8px;font-size:10px;font-family:Tahoma;">
+          <div style="color:#666;margin-bottom:2px;">Quick Info:</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+            <div style="background:#f0f8ff;border:1px solid #cce;padding:3px 6px;font-family:Tahoma;font-size:10px;">🎓 Bachelor's CS</div>
+            <div style="background:#f0f8ff;border:1px solid #cce;padding:3px 6px;font-family:Tahoma;font-size:10px;">💼 2+ Years Exp</div>
+            <div style="background:#f0f8ff;border:1px solid #cce;padding:3px 6px;font-family:Tahoma;font-size:10px;">🚀 Freelancer</div>
+            <div style="background:#f0f8ff;border:1px solid #cce;padding:3px 6px;font-family:Tahoma;font-size:10px;">🌐 Open to Work</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Projects Window -->
+  <div class="xp-window" id="projects-window">
+    <div class="window-titlebar" onmousedown="startDrag(event,'projects-window')">
+      <svg class="window-title-icon" viewBox="0 0 16 16"><path d="M1 4 Q1 2 3 2 L7 2 L8 4 L13 4 Q15 4 15 6 L15 14 Q15 15 14 15 L2 15 Q1 15 1 14Z" fill="#ffd84a" stroke="#c89000" stroke-width="0.5"/></svg>
+      <span class="window-title-text">Projects</span>
+      <div class="window-btns">
+        <button class="wbtn wbtn-min" onclick="minimizeWindow('projects-window')">_</button>
+        <button class="wbtn wbtn-max">□</button>
+        <button class="wbtn wbtn-close" onclick="closeWindow('projects-window')">✕</button>
+      </div>
+    </div>
+    <div class="window-menubar">
+      <span class="wmenu-item">File</span><span class="wmenu-item">Edit</span><span class="wmenu-item">View</span>
+    </div>
+    <div class="window-body">
+      <div class="window-sidebar">
+        <div class="sidebar-section">Filter</div>
+        <a class="sidebar-link">All Projects</a>
+        <a class="sidebar-link">Web Apps</a>
+        <a class="sidebar-link">Websites</a>
+        <a class="sidebar-link">Tools</a>
+      </div>
+      <div class="window-content" style="max-height:220px;overflow-y:auto;">
+        <div class="project-card">
+          <div class="project-title">Portfolio Website</div>
+          <div class="project-desc">Personal portfolio built with React and Tailwind CSS with smooth animations.</div>
+          <span class="project-tag">React</span><span class="project-tag">CSS</span><span class="project-tag">JavaScript</span>
+        </div>
+        <div class="project-card">
+          <div class="project-title">E-Commerce Store</div>
+          <div class="project-desc">Full-stack online store with cart, payment integration and admin panel.</div>
+          <span class="project-tag">Node.js</span><span class="project-tag">MongoDB</span><span class="project-tag">Express</span>
+        </div>
+        <div class="project-card">
+          <div class="project-title">Weather App</div>
+          <div class="project-desc">Real-time weather app using OpenWeather API with beautiful UI.</div>
+          <span class="project-tag">JavaScript</span><span class="project-tag">API</span><span class="project-tag">HTML/CSS</span>
+        </div>
+        <div class="project-card">
+          <div class="project-title">Task Manager</div>
+          <div class="project-desc">Productivity app with drag-and-drop, categories and local storage.</div>
+          <span class="project-tag">Vue.js</span><span class="project-tag">CSS</span>
+        </div>
+      </div>
+    </div>
+    <div class="status-bar"><span>4 objects</span><span>4 projects total</span></div>
+  </div>
+
+  <!-- Skills Window -->
+  <div class="xp-window" id="skills-window">
+    <div class="window-titlebar" onmousedown="startDrag(event,'skills-window')">
+      <svg class="window-title-icon" viewBox="0 0 16 16"><path d="M1 4 Q1 2 3 2 L7 2 L8 4 L13 4 Q15 4 15 6 L15 14 Q15 15 14 15 L2 15 Q1 15 1 14Z" fill="#ffd84a" stroke="#c89000" stroke-width="0.5"/></svg>
+      <span class="window-title-text">Skills</span>
+      <div class="window-btns">
+        <button class="wbtn wbtn-min" onclick="minimizeWindow('skills-window')">_</button>
+        <button class="wbtn wbtn-max">□</button>
+        <button class="wbtn wbtn-close" onclick="closeWindow('skills-window')">✕</button>
+      </div>
+    </div>
+    <div class="window-menubar">
+      <span class="wmenu-item">File</span><span class="wmenu-item">Edit</span><span class="wmenu-item">View</span>
+    </div>
+    <div class="window-body">
+      <div class="window-sidebar">
+        <div class="sidebar-section">Categories</div>
+        <a class="sidebar-link">Frontend</a>
+        <a class="sidebar-link">Backend</a>
+        <a class="sidebar-link">Tools</a>
+      </div>
+      <div class="window-content">
+        <div style="font-size:10px;font-family:Tahoma;color:#666;margin-bottom:8px;font-weight:bold;">Frontend Skills</div>
+        <div class="skill-row"><div class="skill-name">HTML / CSS</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:95%"></div></div></div>
+        <div class="skill-row"><div class="skill-name">JavaScript</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:85%"></div></div></div>
+        <div class="skill-row"><div class="skill-name">React.js</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:80%"></div></div></div>
+        <div class="skill-row"><div class="skill-name">Tailwind CSS</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:75%"></div></div></div>
+        <div style="font-size:10px;font-family:Tahoma;color:#666;margin:8px 0 4px;font-weight:bold;">Backend / Tools</div>
+        <div class="skill-row"><div class="skill-name">Node.js</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:70%"></div></div></div>
+        <div class="skill-row"><div class="skill-name">Git / GitHub</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:85%"></div></div></div>
+        <div class="skill-row"><div class="skill-name">MongoDB</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:65%"></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Window -->
+  <div class="xp-window" id="contact-window">
+    <div class="window-titlebar" onmousedown="startDrag(event,'contact-window')">
+      <svg class="window-title-icon" viewBox="0 0 16 16"><path d="M1 4 Q1 2 3 2 L7 2 L8 4 L13 4 Q15 4 15 6 L15 14 Q15 15 14 15 L2 15 Q1 15 1 14Z" fill="#ffd84a" stroke="#c89000" stroke-width="0.5"/></svg>
+      <span class="window-title-text">Contact</span>
+      <div class="window-btns">
+        <button class="wbtn wbtn-min" onclick="minimizeWindow('contact-window')">_</button>
+        <button class="wbtn wbtn-max">□</button>
+        <button class="wbtn wbtn-close" onclick="closeWindow('contact-window')">✕</button>
+      </div>
+    </div>
+    <div class="window-menubar">
+      <span class="wmenu-item">File</span><span class="wmenu-item">Edit</span><span class="wmenu-item">View</span>
+    </div>
+    <div class="window-body">
+      <div class="window-sidebar">
+        <div class="sidebar-section">Contact Info</div>
+        <div style="font-size:9px;font-family:Tahoma;color:#aad4ff;line-height:1.6;">📧 email@gmail.com<br/>📱 +92-XXX-XXXXXXX<br/>🌐 yourwebsite.com</div>
+      </div>
+      <div class="window-content">
+        <div style="font-size:11px;font-family:Tahoma;font-weight:bold;color:#003399;margin-bottom:8px;">Send Message</div>
+        <label class="xp-label">Name:</label>
+        <input type="text" class="xp-input" placeholder="Aapka naam"/>
+        <label class="xp-label">Email:</label>
+        <input type="email" class="xp-input" placeholder="aapka@email.com"/>
+        <label class="xp-label">Message:</label>
+        <textarea class="xp-input xp-textarea" placeholder="Apna message yahan likhein..."></textarea>
+        <button class="xp-btn" onclick="alert('Message sent! Thank you for reaching out.')">Send Message</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const desktop = document.getElementById('desktop');
+const bootScreen = document.getElementById('boot-screen');
+const welcomeScreen = document.getElementById('welcome-screen');
+const bootBar = document.getElementById('boot-bar');
+const bootMsg = document.getElementById('boot-msg');
+const welcomeBar = document.getElementById('welcome-bar');
+
+let bootProgress = 0;
+const bootMessages = ['Starting Windows...','Loading system files...','Initializing devices...','Applying settings...','Welcome!'];
+let msgIdx = 0;
+
+const bootInterval = setInterval(() => {
+  bootProgress += Math.random() * 12 + 4;
+  if (bootProgress > 100) bootProgress = 100;
+  bootBar.style.width = bootProgress + '%';
+  if (msgIdx < bootMessages.length - 1 && bootProgress > (msgIdx + 1) * 20) {
+    msgIdx++;
+    bootMsg.textContent = bootMessages[msgIdx];
+  }
+  if (bootProgress >= 100) {
+    clearInterval(bootInterval);
+    setTimeout(() => {
+      bootScreen.style.display = 'none';
+      welcomeScreen.style.display = 'flex';
+      startWelcome();
+    }, 400);
+  }
+}, 120);
+
+function startWelcome() {
+  let wp = 0;
+  const wi = setInterval(() => {
+    wp += 3;
+    if (wp > 100) wp = 100;
+    welcomeBar.style.width = wp + '%';
+    if (wp >= 100) {
+      clearInterval(wi);
+      setTimeout(() => {
+        welcomeScreen.style.display = 'none';
+        desktop.style.display = 'block';
+        updateClock();
+        setInterval(updateClock, 1000);
+      }, 500);
+    }
+  }, 40);
+}
+
+function updateClock() {
+  const now = new Date();
+  let h = now.getHours(), m = now.getMinutes();
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  document.getElementById('taskbar-clock').textContent =
+    h + ':' + (m < 10 ? '0' + m : m) + ' ' + ampm;
+}
+
+let zTop = 200;
+function openWindow(id) {
+  const win = document.getElementById(id);
+  win.style.display = 'block';
+  zTop++;
+  win.style.zIndex = zTop;
+  const tbId = 'tb-' + id.replace('-window','');
+  const tb = document.getElementById(tbId);
+  if (tb) tb.classList.add('visible');
+}
+
+function closeWindow(id) {
+  document.getElementById(id).style.display = 'none';
+  const tbId = 'tb-' + id.replace('-window','');
+  const tb = document.getElementById(tbId);
+  if (tb) tb.classList.remove('visible');
+}
+
+function minimizeWindow(id) {
+  document.getElementById(id).style.display = 'none';
+}
+
+function focusWindow(id) {
+  const win = document.getElementById(id);
+  if (win.style.display === 'none' || win.style.display === '') {
+    openWindow(id);
+  } else {
+    zTop++;
+    win.style.zIndex = zTop;
+  }
+}
+
+let dragging = null, dragOffX = 0, dragOffY = 0;
+function startDrag(e, id) {
+  dragging = document.getElementById(id);
+  const rect = dragging.getBoundingClientRect();
+  const desktopRect = desktop.getBoundingClientRect();
+  dragOffX = e.clientX - rect.left;
+  dragOffY = e.clientY - rect.top;
+  zTop++;
+  dragging.style.zIndex = zTop;
+  e.preventDefault();
+}
+
+document.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  const desktopRect = desktop.getBoundingClientRect();
+  let x = e.clientX - desktopRect.left - dragOffX;
+  let y = e.clientY - desktopRect.top - dragOffY;
+  x = Math.max(0, Math.min(x, desktopRect.width - dragging.offsetWidth));
+  y = Math.max(0, Math.min(y, desktopRect.height - 30 - dragging.offsetHeight));
+  dragging.style.left = x + 'px';
+  dragging.style.top = y + 'px';
+});
+
+document.addEventListener('mouseup', () => { dragging = null; });
+
+let selectedIcon = null;
+function selectIcon(el) {
+  if (selectedIcon) selectedIcon.classList.remove('selected');
+  selectedIcon = el;
+  el.classList.add('selected');
+}
+
+let selectedFolder = null;
+function selectFolder(el) {
+  if (selectedFolder) selectedFolder.classList.remove('selected');
+  selectedFolder = el;
+  el.classList.add('selected');
+}
+</script>

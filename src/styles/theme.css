@@ -1,0 +1,142 @@
+:root {
+  /* Luna Blue Theme (Default) */
+  --xp-blue-primary: #245edc;
+  --xp-blue-secondary: #0058ee;
+  --xp-blue-light: #5a9aff;
+  --xp-blue-dark: #0831d9;
+  --xp-green-start: #3a9a3a;
+  --xp-green-light: #5cb85c;
+  --xp-bg-window: #ece9d8;
+  --xp-titlebar-text: #ffffff;
+  --xp-window-border: #0831d9;
+  --xp-text: #000000;
+  --xp-sidebar-bg: linear-gradient(180deg, #316ac5 0%, #244fa0 100%);
+  --xp-shadow: rgba(0, 0, 0, 0.4);
+  
+  /* Modern Glassmorphism */
+  --glass-bg: rgba(255, 255, 255, 0.1);
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --glass-blur: blur(10px);
+}
+
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+body {
+  font-family: 'Tahoma', 'Segoe UI', sans-serif;
+  overflow: hidden;
+  background: #245edc; /* Classic XP Blue fallback */
+}
+
+.desktop {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  transition: background-image 0.5s ease;
+}
+
+.taskbar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  background: linear-gradient(180deg, var(--xp-blue-primary) 0%, var(--xp-blue-dark) 100%);
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--glass-border);
+  z-index: 9999;
+  backdrop-filter: var(--glass-blur);
+}
+
+.start-button {
+  height: 100%;
+  padding: 0 20px;
+  background: linear-gradient(180deg, var(--xp-green-light) 0%, var(--xp-green-start) 100%);
+  border: none;
+  border-radius: 0 15px 15px 0;
+  color: white;
+  font-weight: bold;
+  font-style: italic;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 2px 0 5px rgba(0,0,0,0.3);
+}
+
+.start-button:hover {
+  filter: brightness(1.1);
+}
+
+.window {
+  position: absolute;
+  background: var(--xp-bg-window);
+  border: 3px solid var(--xp-window-border);
+  border-radius: 8px 8px 4px 4px;
+  box-shadow: 5px 5px 15px var(--xp-shadow);
+  display: flex;
+  flex-direction: column;
+  min-width: 300px;
+  min-height: 200px;
+}
+
+.titlebar {
+  background: linear-gradient(180deg, var(--xp-blue-light) 0%, var(--xp-blue-secondary) 100%);
+  height: 30px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  cursor: move;
+  border-radius: 5px 5px 0 0;
+}
+
+.title-text {
+  color: var(--xp-titlebar-text);
+  font-weight: bold;
+  font-size: 13px;
+  flex: 1;
+  text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+}
+
+.window-controls {
+  display: flex;
+  gap: 4px;
+}
+
+.control-btn {
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-close { background: linear-gradient(180deg, #ff5f56, #ff1a1a); }
+.btn-max { background: linear-gradient(180deg, #27c93f, #1db133); }
+.btn-min { background: linear-gradient(180deg, #ffbd2e, #ff9900); }
+
+.window-content {
+  flex: 1;
+  padding: 15px;
+  background: white;
+  color: #333;
+  overflow-y: auto;
+}
+
+
+/* Dark Mode Remnants removed */

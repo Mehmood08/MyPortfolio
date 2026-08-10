@@ -10,52 +10,44 @@ const Taskbar = ({ windows, focusedId, onToggleMinimize, onToggleStart }) => {
 
   return (
     <div className="taskbar">
-      <button className="start-button" onClick={onToggleStart}>
-        <span style={{ fontSize: '20px' }}>📦</span>
-        start
+      {/* Start Button */}
+      <button className="start-button" id="start-btn" onClick={onToggleStart}>
+        <div className="start-orb">
+          <span style={{ fontSize: '13px', color: 'white' }}>⊞</span>
+        </div>
+        <span style={{ fontStyle: 'italic', fontWeight: 'bold', fontSize: '14px', letterSpacing: '0.5px', textShadow: '1px 1px 2px rgba(0,0,0,0.5)' }}>start</span>
       </button>
-      
-      <div className="taskbar-items" style={{ flex: 1, display: 'flex', gap: '5px', padding: '0 10px' }}>
+
+      {/* Divider */}
+      <div style={{ width: '1px', height: '70%', background: 'rgba(255,255,255,0.15)', margin: '0 4px', flexShrink: 0 }} />
+
+      {/* Taskbar Items */}
+      <div style={{ flex: 1, display: 'flex', gap: '3px', padding: '0 6px', overflowX: 'auto', alignItems: 'center' }}>
         {windows.map(win => (
-          <div 
+          <div
             key={win.id}
             className={`taskbar-item ${focusedId === win.id ? 'active' : ''}`}
             onClick={() => onToggleMinimize(win.id)}
-            style={{
-              padding: '0 10px',
-              height: '30px',
-              background: focusedId === win.id ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.2)',
-              border: '1px solid rgba(255,255,255,0.1)',
-              borderRadius: '3px',
-              color: 'white',
-              fontSize: '12px',
-              display: 'flex',
-              alignItems: 'center',
-              cursor: 'pointer',
-              minWidth: '100px',
-              maxWidth: '150px',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap'
-            }}
           >
-            {win.title}
+            <span style={{ fontSize: '12px', flexShrink: 0 }}>{win.icon}</span>
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{win.title}</span>
           </div>
         ))}
       </div>
 
-      <div className="system-tray" style={{ 
-        padding: '0 15px', 
-        color: 'white', 
-        fontSize: '12px', 
-        background: 'rgba(0,0,80,0.3)',
-        height: '100%',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '10px'
-      }}>
-        <div>
-          {time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+      {/* System Tray */}
+      <div className="system-tray">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+          <span style={{ opacity: 0.8, fontSize: '14px' }}>📶</span>
+          <span style={{ opacity: 0.8, fontSize: '14px' }}>🔊</span>
+        </div>
+        <div style={{ borderLeft: '1px solid rgba(255,255,255,0.2)', paddingLeft: '10px', lineHeight: 1.3, textAlign: 'center' }}>
+          <div style={{ fontSize: '11px', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
+            {time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+          </div>
+          <div style={{ fontSize: '9px', opacity: 0.8, whiteSpace: 'nowrap' }}>
+            {time.toLocaleDateString([], { month: 'short', day: 'numeric' })}
+          </div>
         </div>
       </div>
     </div>

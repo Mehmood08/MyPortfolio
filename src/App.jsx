@@ -3,6 +3,7 @@ import './styles/theme.css';
 import useWindows from './hooks/useWindows';
 import Window from './components/Window';
 import Taskbar from './components/Taskbar';
+import StartMenu from './components/StartMenu';
 
 const APPS = [
   { id: 'my-computer', title: 'My Computer', icon: '💻', defaultWidth: 500, defaultHeight: 400 },
@@ -37,9 +38,7 @@ function App() {
 
   const isMobile = windowWidth < 768;
 
-  const toggleTheme = () => {
-    setTheme(prev => prev === 'blue' ? 'dark' : 'blue');
-  };
+  // Theme toggle placeholder (reserved for future use)
 
   const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
   const [formStatus, setFormStatus] = useState('idle'); // idle, sending, success, error
@@ -736,22 +735,50 @@ function App() {
 
   if (isBooting) {
     return (
-      <div style={{ background: '#000', height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'white' }}>
-        <div style={{ textAlign: 'center', marginBottom: '30px' }}>
-          <h1 style={{ fontSize: '42px', margin: 0, fontWeight: '900' }}>Windows <span style={{ color: '#f90' }}>XP</span></h1>
-          <div style={{ fontSize: '12px', letterSpacing: '4px', textTransform: 'uppercase', color: '#fff', opacity: 0.7, marginTop: '10px', fontWeight: 'bold' }}>
-            Mehmood Shah Portfolio
+      <div style={{
+        background: '#000', height: '100vh',
+        display: 'flex', flexDirection: 'column',
+        alignItems: 'center', justifyContent: 'center', color: 'white'
+      }}>
+        {/* XP Logo */}
+        <div style={{ textAlign: 'center', marginBottom: '40px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', marginBottom: '12px' }}>
+            <div style={{
+              width: 52, height: 52,
+              background: 'radial-gradient(circle at 35% 35%, #ff6b35, #cc2200)',
+              borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              boxShadow: '0 0 20px rgba(255,100,50,0.4)'
+            }}>
+              <span style={{ fontSize: '28px' }}>⊞</span>
+            </div>
+            <div>
+              <div style={{ fontSize: '42px', fontWeight: '900', lineHeight: 1, letterSpacing: '-1px' }}>
+                Windows <span style={{ color: '#4fc3f7' }}>XP</span>
+              </div>
+              <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.5)', fontStyle: 'italic', letterSpacing: '1px' }}>
+                Professional
+              </div>
+            </div>
+          </div>
+          <div style={{ fontSize: '11px', letterSpacing: '3px', textTransform: 'uppercase', color: 'rgba(255,255,255,0.5)', marginTop: '6px' }}>
+            Mehmood Shah • Portfolio
           </div>
         </div>
-        <div style={{ width: '200px', height: '15px', border: '1px solid #666', borderRadius: '3px', position: 'relative', overflow: 'hidden' }}>
-          <div className="boot-bar" style={{ 
-            height: '100%', width: '40px', background: '#3593ff', position: 'absolute', animation: 'boot 2s infinite linear' 
-          }}></div>
+
+        {/* Loading bar */}
+        <div style={{ width: '210px', height: '16px', border: '1px solid #444', borderRadius: '4px', position: 'relative', overflow: 'hidden', background: '#111' }}>
+          <div style={{
+            height: '100%', width: '50px',
+            background: 'linear-gradient(90deg, transparent, #3593ff, #60aaff, #3593ff, transparent)',
+            position: 'absolute', animation: 'bootSlide 1.2s infinite linear'
+          }} />
         </div>
+        <div style={{ marginTop: '14px', fontSize: '10px', color: 'rgba(255,255,255,0.35)', letterSpacing: '1px' }}>Starting up...</div>
+
         <style>{`
-          @keyframes boot {
-            0% { left: -40px; }
-            100% { left: 200px; }
+          @keyframes bootSlide {
+            0%   { left: -60px; }
+            100% { left: 220px; }
           }
         `}</style>
       </div>
@@ -759,21 +786,26 @@ function App() {
   }
 
   return (
-    <div className="desktop" style={{ 
-      backgroundImage: 'url("/bliss.png")'
-    }}>
-      <div className="icons-container" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '20px', alignItems: 'flex-start' }}>
-        {APPS.filter(app => app.id === 'my-computer').map(app => (
-          <div 
-            key={app.id} 
-            className="desktop-icon" 
+    <div className="desktop" style={{ backgroundImage: 'url("/bliss.png")' }}
+      onClick={() => isStartOpen && setIsStartOpen(false)}
+    >
+      {/* Desktop Icons */}
+      <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'flex-start' }}>
+        {APPS.map(app => (
+          <div
+            key={app.id}
+            className="desktop-icon"
             onDoubleClick={() => openWindow(app)}
-            style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px', cursor: 'pointer', width: '80px' }}
           >
-            <div style={{ fontSize: '40px', textShadow: '2px 2px 4px rgba(0,0,0,0.5)' }}>{app.icon}</div>
-            <div style={{ color: 'white', fontSize: '11px', textShadow: '1px 1px 2px black', textAlign: 'center' }}>{app.title}</div>
+            <div className="desktop-icon-emoji">{app.icon}</div>
+            <div className="desktop-icon-label">{app.title}</div>
           </div>
         ))}
+        {/* Extra desktop icons */}
+        <div className="desktop-icon" style={{ marginTop: '8px' }}>
+          <div className="desktop-icon-emoji">🗑️</div>
+          <div className="desktop-icon-label">Recycle Bin</div>
+        </div>
       </div>
 
       {windows.map(win => (
@@ -792,37 +824,11 @@ function App() {
       ))}
 
       {isStartOpen && (
-        <div className="start-menu" style={{
-          position: 'absolute', bottom: '40px', left: '0', width: '300px', height: '400px',
-          background: 'var(--xp-bg-window)', border: '2px solid var(--xp-blue-secondary)',
-          borderRadius: '5px 5px 0 0', zIndex: 10000, display: 'flex', flexDirection: 'column'
-        }}>
-          <div style={{ 
-            background: 'linear-gradient(180deg, var(--xp-blue-light) 0%, var(--xp-blue-secondary) 100%)',
-            padding: '10px', color: 'white', display: 'flex', alignItems: 'center', gap: '10px'
-          }}>
-            <div style={{ width: '40px', height: '40px', background: 'white', border: '1px solid #fff', borderRadius: '3px', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <img src="/profile.jpg" alt="Profile" style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => { e.target.onerror = null; e.target.src = "https://ui-avatars.com/api/?name=Mehmood+Shah&background=random"; }} />
-            </div>
-            <strong style={{ fontSize: '14px', textShadow: '1px 1px 2px rgba(0,0,0,0.5)' }}>Mehmood Shah</strong>
-          </div>
-          <div style={{ flex: 1, padding: '10px', display: 'flex', gap: '10px' }}>
-             <div style={{ flex: 1, borderRight: '1px solid #ddd' }}>
-                <div style={{ padding: '5px', fontSize: '12px' }}>Programs</div>
-                <div style={{ padding: '5px', fontSize: '12px', color: '#666' }}>Internet Explorer</div>
-                <div style={{ padding: '5px', fontSize: '12px', color: '#666' }}>Outlook Express</div>
-             </div>
-             <div style={{ width: '100px' }}>
-                <div style={{ padding: '5px', fontSize: '12px', color: '#244fa0', fontWeight: 'bold' }}>My Documents</div>
-                <div style={{ padding: '5px', fontSize: '12px', color: '#244fa0', fontWeight: 'bold' }}>My Pictures</div>
-             </div>
-          </div>
-          <div style={{ background: '#d3e5fa', padding: '10px', display: 'flex', justifyContent: 'flex-end' }}>
-             <button onClick={() => setIsStartOpen(false)} style={{ 
-               padding: '5px 10px', background: 'var(--xp-blue-primary)', color: 'white', border: 'none', cursor: 'pointer' 
-             }}>Log Off</button>
-          </div>
-        </div>
+        <StartMenu
+          apps={APPS}
+          onOpenApp={openWindow}
+          onClose={() => setIsStartOpen(false)}
+        />
       )}
 
       <Taskbar 

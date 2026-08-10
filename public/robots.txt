@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mehmood-shah-portfolio-lft7.vercel.app/sitemap.xml

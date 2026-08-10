@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import './styles/theme.css';
 import useWindows from './hooks/useWindows';
 import Window from './components/Window';
@@ -837,6 +838,7 @@ function App() {
         onToggleMinimize={toggleMinimize} 
         onToggleStart={() => setIsStartOpen(!isStartOpen)}
       />
+      <Analytics />
     </div>
   );
 }
